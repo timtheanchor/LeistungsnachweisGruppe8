@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!--
-        TODO (Teil A): Rechte eintragen, die die App zur Laufzeit anfragt.
-        Denkt daran: Ein Recht, das hier fehlt, kann zur Laufzeit nicht angefragt werden.
-        Es erscheint dann kein Dialog, der Callback meldet sofort "abgelehnt".
-    -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
 
-    <!--
-        TODO (Teil A/B): Die App soll auch auf Geräten ohne Kamera, GPS oder Gyroskop
-        installierbar sein. Welche <uses-feature>-Einträge braucht es dafür?
-    -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.gyroscope" android:required="false" />
+
 
     <!-- Ab Android 11 nötig, damit die App die Kamera-App des Systems findet -->
     <queries>
