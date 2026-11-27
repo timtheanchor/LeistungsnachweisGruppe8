@@ -4,6 +4,10 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.core.app.ActivityCompat
 
 /** Ist das Recht aktuell erteilt? */
 fun Context.isGranted(permission: String): Boolean =
@@ -13,20 +17,30 @@ fun Context.isGranted(permission: String): Boolean =
  * Wurde das Recht dauerhaft verweigert? Erst im Callback NACH dem Dialog aufrufen.
  */
 fun Activity?.isPermanentlyDenied(vararg permissions: String): Boolean {
-    // TODO (Teil A): mit shouldShowRequestPermissionRationale() unterscheiden,
-    //  ob "nur" verweigert oder dauerhaft verweigert wurde.
-    return false
+    if (this == null) return false
+    for (permission in permissions) {
+        if (ActivityCompat.shouldShowRequestPermissionRationale(this, permission)) {
+            return false
+        }
+    }
+    return true
 }
+
 
 /** Öffnet die Einstellungsseite dieser App (dort kann der Nutzer Rechte selbst erteilen). */
 fun Context.openAppSettings() {
-    // TODO (Teil A): Intent auf die App-Einstellungen starten
+    val intent = Intent(
+        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        Uri.fromParts("package", packageName, null)
+    )
+    startActivity(intent)
 }
 
 /** Öffnet die Standort-Einstellungen des Systems (für den Fall "GPS aus"). */
 fun Context.openLocationSettings() {
-    // TODO (Teil A): Intent auf die Standort-Einstellungen starten
+    startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
 }
+
 
 fun Context.hasCameraHardware(): Boolean =
     packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
