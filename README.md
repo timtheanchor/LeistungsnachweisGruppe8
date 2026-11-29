@@ -56,13 +56,13 @@ Matrikelnummer in der oberen Leiste** zu sehen sind. Tragt in der Tabelle ein, w
 
 | Fall | So ausgelöst (ausfüllen) | Screenshot |
 |---|---|---|
-| Standortrecht verweigert | | |
-| Standortrecht dauerhaft verweigert | | |
-| GPS aus | | |
-| Kein Standort (Timeout) | | |
-| Kamerarecht verweigert | | |
-| Kamerarecht dauerhaft verweigert | | |
-| Kamera abgebrochen | | |
+| Standortrecht verweigert | Standort angetippt, im Dialog „Nicht zulassen“ ausgewählt | ![](screenshots/standort_verweigert.png) |
+| Standortrecht dauerhaft verweigert | „Erneut Fragen“ gedrückt, im Dialog erneut „Nicht zulassen“ ausgewählt | ![](screenshots/standort_dauerhaft.png) |
+| GPS aus | Standort in den Schnelleinstellungen ausgeschaltet, dann Standort angetippt | ![](screenshots/gps_aus.png) |
+| Kein Standort (Timeout) | Im Emulator unter Extended Controls → Location „Enable GPS signal“ ausgeschaltet, dann Standort angetippt | ![](screenshots/kein_standort.png) |
+| Kamerarecht verweigert | Kamera angetippt, im Dialog „Nicht zulassen“ ausgewählt | ![](screenshots/kamera_verweigert.png) |
+| Kamerarecht dauerhaft verweigert | „Erneut Fragen“ gedrückt, im Dialog erneut „Nicht zulassen“ ausgewählt | ![](screenshots/kamera_dauerhaft.png) |
+| Kamera abgebrochen | Kamera geöffnet und ohne Foto mit Seitenwischen zurückgegangen | ![](screenshots/kamera_abgebrochen.png) |
 | Kein Gyroskop (Teil B) | | |
 
 Tipps: Ein Recht lässt sich mit `adb shell pm revoke <applicationId> <recht>` wieder entziehen.
