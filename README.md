@@ -63,7 +63,9 @@ Matrikelnummer in der oberen Leiste** zu sehen sind. Tragt in der Tabelle ein, w
 | Kamerarecht verweigert | Kamera angetippt, im Dialog „Nicht zulassen“ ausgewählt | ![](screenshots/kamera_verweigert.png) |
 | Kamerarecht dauerhaft verweigert | „Erneut Fragen“ gedrückt, im Dialog erneut „Nicht zulassen“ ausgewählt | ![](screenshots/kamera_dauerhaft.png) |
 | Kamera abgebrochen | Kamera geöffnet und ohne Foto mit Seitenwischen zurückgegangen | ![](screenshots/kamera_abgebrochen.png) |
-| Kein Gyroskop (Teil B) | | |
+| Kein Gyroskop (Teil B) | Gyroskop-Sensor in den Einstellungen ausgeschaltet und dann versucht, das Spiel erneut zu öffnen | ![](screenshots/kein_gyroskop.png) |
+
+Teil B „Geschafft!“: ![](screenshots/geschafft.png)
 
 Tipps: Ein Recht lässt sich mit `adb shell pm revoke <applicationId> <recht>` wieder entziehen.
 „Kein Standort“ bekommt ihr z. B. mit einem Cold Boot des Emulators ohne gesetzte Position.

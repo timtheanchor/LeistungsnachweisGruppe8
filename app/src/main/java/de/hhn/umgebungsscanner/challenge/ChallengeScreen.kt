@@ -40,6 +40,16 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import de.hhn.umgebungsscanner.ui.components.SoftCard
 import de.hhn.umgebungsscanner.ui.theme.AppTheme
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalContext
+import de.hhn.umgebungsscanner.scanner.Notice
+import de.hhn.umgebungsscanner.ui.components.NoticeCard
 
 private const val BALL_RADIUS_DP = 21f
 
@@ -72,14 +82,41 @@ fun ChallengeScreen(
         onDispose { host.requestedOrientation = previous }
     }
 
-    // TODO (Teil B): Gyroskop über den SensorManager holen.
-    //  Kein Gyroskop (oder simulateMissingGyro == true)? -> state = BalanceState.NoSensor
+    val context = LocalContext.current
+    val sensorManager = context.getSystemService(SensorManager::class.java)
+    val gyro = if (simulateMissingGyro) null else sensorManager?.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
 
-    // TODO (Teil B): Listener für das Gyroskop an- und wieder abmelden (DisposableEffect).
-    //  Jede Messung an logic.onRotation(...) weitergeben, dt aus SensorEvent.timestamp berechnen.
+    LaunchedEffect(gyro) {
+        if (gyro == null) state = BalanceState.NoSensor
+    }
 
-    // TODO (Teil B): Spielschleife: einmal pro Frame logic.step(dt) aufrufen und snapshot aktualisieren.
-    //  Tipp: LaunchedEffect + withFrameNanos. Ist das Spiel gewonnen -> state = BalanceState.Won(...)
+    DisposableEffect(gyro, logic) {
+        var lastTimestamp = 0L
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(e: SensorEvent) {
+                val dt = if (lastTimestamp == 0L) 0f else (e.timestamp - lastTimestamp) / 1_000_000_000f
+                lastTimestamp = e.timestamp
+                logic.onRotation(e.values[0], e.values[1], dt)
+            }
+            override fun onAccuracyChanged(s: Sensor?, accuracy: Int) {}
+        }
+        gyro?.let { sensorManager?.registerListener(listener, it, SensorManager.SENSOR_DELAY_GAME) }
+        onDispose { sensorManager?.unregisterListener(listener) }
+    }
+
+    LaunchedEffect(logic) {
+        var lastFrame = 0L
+        while (true) {
+            withFrameNanos { now ->
+                val dt = if (lastFrame == 0L) 0f else (now - lastFrame) / 1_000_000_000f
+                lastFrame = now
+                if (state == BalanceState.Playing) {
+                    snapshot = logic.step(dt)
+                    if (snapshot.won) state = BalanceState.Won(snapshot.elapsed)
+                }
+            }
+        }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -114,7 +151,14 @@ fun ChallengeScreen(
         ) {
             when (val current = state) {
                 BalanceState.NoSensor -> {
-                    // TODO (Teil B): Verständliche Meldung anzeigen ("Kein Gyroskop gefunden") statt abzustürzen.
+                    NoticeCard(
+                        notice = Notice(
+                            title = "Kein Gyroskop gefunden",
+                            message = "Dieses Gerät hat kein Gyroskop. Die Balance-Challenge kann hier nicht gespielt werden.",
+                        ),
+                        onAction = {},
+                        onDismiss = onExit,
+                    )
                 }
 
                 else -> {
@@ -125,7 +169,13 @@ fun ChallengeScreen(
                         ) {
                             Text("Balance Challenge", style = MaterialTheme.typography.titleLarge)
                             Spacer(Modifier.height(8.dp))
-                            // TODO (Teil B): "Geschafft!" anzeigen, wenn current is BalanceState.Won
+                            if (current is BalanceState.Won) {
+                                Text(
+                                    "Geschafft!",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                             Text("${snapshot.holdTime.formatDe()} s von ${config.holdSeconds} s")
                             Text(
                                 "Bestzeit: ${bestTime?.let { "${it.formatDe()} s" } ?: "–"} · Windstufe ${config.windLevel}",
@@ -190,8 +240,12 @@ private fun Arena(
             drawCircle(extra.arenaFill, radius = arenaRadius)
             drawCircle(outline, radius = arenaRadius - 1.dp.toPx(), style = Stroke(1.5.dp.toPx()))
 
-            // TODO (Teil B): Zielkreis mit config.targetRadiusDp in der Mitte zeichnen (dp -> px: .dp.toPx()).
-            // TODO (Teil B): Punkt mit Radius BALL_RADIUS_DP an Position (snapshot.x, snapshot.y) relativ zur Mitte zeichnen.
+            drawCircle(extra.targetFill, radius = config.targetRadiusDp.dp.toPx())
+            drawCircle(
+                ballColor,
+                radius = BALL_RADIUS_DP.dp.toPx(),
+                center = center + Offset(snapshot.x.dp.toPx(), snapshot.y.dp.toPx()),
+            )
         }
     }
 }
